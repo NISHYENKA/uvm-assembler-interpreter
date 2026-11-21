@@ -10,7 +10,7 @@ def parse_args(arguments=None):
     parser.add_argument('--source', required=True, type=Path,
                         help='UTF-8 algebraic assembly file')
     parser.add_argument('--output', required=True, type=Path,
-                        help='binary output path (reserved at stage 1)')
+                        help='binary output path')
     parser.add_argument('--test', action='store_true',
                         help='show assembled instruction representation')
     return parser.parse_args(arguments)

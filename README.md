@@ -3,11 +3,11 @@
 Практическая работа №3 по дисциплине «Конфигурационное управление».
 Автор: NISHYENKA. Требования: методичка ИКБО-22-25, страницы 4–7 и 52–54.
 
-## Текущее состояние: этап 1
+## Текущее состояние: этап 2
 
-Реализован разбор алгебраического языка в промежуточное представление.
-В тестовом режиме выводятся поля A, B и C. Путь результата обязателен,
-но двоичный файл на этом этапе не создаётся и не изменяется.
+Реализованы первые два этапа: разбор языка и формирование машинного кода.
+Результат записывается в двоичный файл; выводится размер в байтах.
+В тестовом режиме выводятся байты каждой команды, а не поля A/B/C.
 
 Интерпретатора и выполнения команд здесь ещё нет: это последующие этапы.
 
@@ -99,11 +99,27 @@ memory[63] = pop() < memory[105]
 Ожидаемый вывод с `--test`:
 
 ```text
-A=27, B=16
-A=11, B=884
-A=31, B=713
-A=24, B=63, C=105
-Instructions: 4; stage 1: no binary written
+0x1B, 0x02, 0x00, 0x00
+0x8B, 0x6E, 0x00
+0x3F, 0x59, 0x00
+0xF8, 0x07, 0x00, 0x69, 0x00, 0x00
+Size: 16 bytes
+```
+
+## Формирование двоичного файла
+
+Порядок байтов little-endian соответствует всем контрольным последовательностям.
+A занимает биты 0–4; B начинается с бита 5. Для сравнения C начинается с бита 24.
+Формула слова: `A | (B << 5)`; для сравнения дополнительно `| (C << 24)`.
+Каждое слово записывается ровно в 4, 3, 3 или 6 байт согласно своей команде.
+Неиспользуемые старшие биты нулевые. Нет заголовка, разделителей или выравнивания.
+
+Родительские каталоги результата создаются автоматически. Весь исходник проверяется
+до записи. Готовый файл заменяет старый атомарно через временный файл в той же папке.
+При ошибке разбора существующий результат сохраняется.
+
+```powershell
+Format-Hex .\generated\specification.bin
 ```
 
 ## Структура и проверка
@@ -136,9 +152,19 @@ docstring, числовые литералы в сравнениях, сложн
 - `parse_args` — Read required source/output paths and optional testing mode.
 - `check_paths` — Reject identical paths, symlinks and hardlinks to the source.
 
+### `codec.py`
+
+- `encode_instruction` — Validate and pack one command, leaving unused high bits zero.
+- `encode_program` — Encode every instruction into a separate byte sequence.
+- `format_bytes` — Format bytes exactly like the specification examples.
+
+### `files.py`
+
+- `atomic_write` — Create parent folders and replace output via a local temporary file.
+
 ### `main.py`
 
-- `main` — Parse the source and print IR in test mode; report input errors.
+- `main` — Validate source, write machine code and report byte count or errors.
 
 ### `parser.py`
 
