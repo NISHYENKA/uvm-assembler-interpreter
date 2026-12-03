@@ -1,4 +1,4 @@
-"""Stage 2 CLI: assemble algebraic source into a binary file."""
+"""Assembler and stage 3 interpreter entry point."""
 
 from pathlib import Path
 import sys
@@ -11,12 +11,17 @@ from .cli import check_paths, parse_args
 from .codec import encode_program, format_bytes
 from .files import atomic_write
 from .parser import parse_program
+from .interpreter import interpret
 
 
 def main(arguments=None):
     """Validate source, write machine code and report byte count or errors."""
-    options = parse_args(arguments)
+    arguments = list(sys.argv[1:] if arguments is None else arguments)
     try:
+        if arguments and arguments[0] == 'interpret':
+            interpret(arguments[1:])
+            return 0
+        options = parse_args(arguments)
         check_paths(options.source, options.output)
         source = options.source.read_text(encoding='utf-8-sig')
         program = parse_program(source)
